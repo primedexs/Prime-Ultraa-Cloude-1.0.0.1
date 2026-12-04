@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8fbff" />
+  <title>Prime Ultraa Cloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Prime Ultraa Cloud">
+        <span class="brand-mark">P</span>
+        <span><strong>PRIME ULTRAA</strong><small>CLOUD PLATFORM</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Navigasi utama">
+        <a class="nav-link active" href="#overview" data-page="overview"><span data-icon="grid"></span>Overview</a>
+        <a class="nav-link" href="#bot" data-page="bot"><span data-icon="bot"></span>WhatsApp Bot</a>
+        <a class="nav-link" href="#endpoints" data-page="endpoints"><span data-icon="code"></span>API Endpoints</a>
+        <a class="nav-link" href="#plugins" data-page="plugins"><span data-icon="blocks"></span>Plugin Center</a>
+        <a class="nav-link" href="#plans" data-page="plans"><span data-icon="layers"></span>Subscription</a>
+        <a class="nav-link" href="#transactions" data-page="transactions"><span data-icon="receipt"></span>Transactions</a>
+      </nav>
+      <div class="workspace-label management-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a class="nav-link" href="#api-keys" data-page="api-keys"><span data-icon="key"></span>API Keys</a>
+        <a class="nav-link" href="#logs" data-page="logs"><span data-icon="activity"></span>API Logs</a>
+        <a class="nav-link" href="#settings" data-page="settings"><span data-icon="settings"></span>Settings</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="support-card">
+          <span class="support-icon" data-icon="life-buoy"></span>
+          <strong>Need assistance?</strong>
+          <p>Visit our help center for setup guides and support.</p>
+          <a href="#support" data-page="support">Open help center <span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="sidebar-version">Prime Ultraa Cloud <span>v1.0.0 DEMO</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation"><span data-icon="menu"></span></button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-actions">
+          <button class="icon-button notification-button" aria-label="Notifications"><span data-icon="bell"></span><i></i></button>
+          <div class="top-divider"></div>
+          <button class="profile-menu" id="profileMenu">
+            <span class="avatar">AD</span>
+            <span class="profile-copy"><strong>Admin Demo</strong><small>Administrator</small></span>
+            <span data-icon="chevron-down"></span>
+          </button>
+          <div class="profile-dropdown hidden" id="profileDropdown">
+            <a href="#settings" data-page="settings">Account settings</a>
+            <a href="#login" id="logoutButton">Sign out</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-section active" id="page-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">MONDAY, 04 DECEMBER 2026</div><h1>Overview</h1><p>Monitor your bot infrastructure and API activity in one place.</p></div>
+            <button class="button button-primary" data-action="refresh"><span data-icon="refresh-cw"></span>Refresh data</button>
+          </div>
+          <div class="welcome-banner">
+            <div><span class="banner-tag">PRIME ULTRAA CLOUD</span><h2>Your automation workspace,<br>built to scale.</h2><p>Manage WhatsApp connections, API access, and automation tools from a single dashboard.</p><button class="button button-light" data-page="bot">Configure your bot <span data-icon="arrow-right"></span></button></div>
+            <div class="banner-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="server-stack"><span data-icon="server"></span><i></i><i></i><i></i></div><div class="floating-chip chip-one"><span data-icon="shield-check"></span>Secure session</div><div class="floating-chip chip-two"><span data-icon="zap"></span>API ready</div></div>
+          </div>
+          <div class="section-title-row"><div><h2>Usage summary</h2><p>Current subscription performance</p></div><span class="period-pill"><span class="status-dot"></span>Last 30 days</span></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>API Requests</span><span class="stat-icon blue" data-icon="activity"></span></div><strong>12,840</strong><small><b class="positive">+12.8%</b> compared to last month</small><div class="mini-bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:88%"></i><i style="height:66%"></i><i style="height:100%"></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Active Bots</span><span class="stat-icon violet" data-icon="bot"></span></div><strong>02 <em>/ 05</em></strong><small>Connected WhatsApp sessions</small><div class="progress-track"><i style="width:40%"></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Enabled Plugins</span><span class="stat-icon cyan" data-icon="blocks"></span></div><strong>08 <em>/ 15</em></strong><small>Available on your current plan</small><div class="progress-track cyan-track"><i style="width:53%"></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>API Success Rate</span><span class="stat-icon green" data-icon="shield-check"></span></div><strong>99.8<em>%</em></strong><small><b class="positive">+0.4%</b> service reliability</small><div class="sparkline"><svg viewBox="0 0 180 35" preserveAspectRatio="none"><path d="M0 27 C18 24 18 13 36 17 S55 28 72 13 S92 16 108 9 S130 16 144 5 S163 12 180 2"/></svg></div></article>
+          </div>
+          <div class="content-grid">
+            <article class="panel activity-panel"><div class="panel-heading"><div><h3>Recent API activity</h3><p>Latest requests across your workspace</p></div><a href="#logs" data-page="logs" class="text-link">View all <span data-icon="arrow-right"></span></a></div><div class="table-wrap"><table><thead><tr><th>Endpoint</th><th>Method</th><th>Status</th><th>Time</th></tr></thead><tbody><tr><td><code>/api/v1/bot/status</code></td><td><span class="method get">GET</span></td><td><span class="status success">200 Success</span></td><td>Just now</td></tr><tr><td><code>/api/v1/user/profile</code></td><td><span class="method get">GET</span></td><td><span class="status success">200 Success</span></td><td>2 min ago</td></tr><tr><td><code>/api/v1/plugins</code></td><td><span class="method get">GET</span></td><td><span class="status success">200 Success</span></td><td>5 min ago</td></tr><tr><td><code>/api/v1/bot/send-message</code></td><td><span class="method post">POST</span></td><td><span class="status warning">202 Queued</span></td><td>8 min ago</td></tr></tbody></table></div></article>
+            <article class="panel plan-panel"><div class="panel-heading"><div><h3>Current plan</h3><p>Your subscription details</p></div><span class="plan-badge">PRO</span></div><div class="plan-price">Rp30.000<span>/ month</span></div><div class="plan-detail"><span>Renewal date</span><strong>24 Dec 2026</strong></div><div class="plan-detail"><span>Daily API quota</span><strong>3,240 / 5,000</strong></div><div class="quota-track"><i style="width:64.8%"></i></div><button class="button button-outline full-width" data-page="plans">Manage subscription <span data-icon="arrow-right"></span></button></article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-bot">
+          <div class="page-heading"><div><div class="eyebrow">CONNECTION MANAGEMENT</div><h1>WhatsApp Bot</h1><p>Connect and manage isolated WhatsApp sessions for your workspace.</p></div><span class="demo-label"><i></i> SIMULATION MODE</span></div>
+          <div class="bot-layout">
+            <article class="panel connection-panel"><div class="panel-heading"><div><h3>Connect a new device</h3><p>Choose a secure connection method.</p></div><span class="status success">Service available</span></div><div class="connection-tabs"><button class="tab-button active" data-tab="qr">QR Code</button><button class="tab-button" data-tab="pairing">Pairing Code</button></div><div class="tab-content active" id="tab-qr"><div class="qr-frame"><div class="qr-placeholder"><span data-icon="qr-code"></span><small>QR PREVIEW</small></div></div><h4>Scan to connect WhatsApp</h4><p>Open WhatsApp on your phone, go to Linked Devices, then scan this code.</p><button class="button button-primary" data-action="generate-qr">Generate demo QR code</button></div><div class="tab-content" id="tab-pairing"><div class="field-group"><label for="phoneNumber">WhatsApp phone number</label><input id="phoneNumber" type="tel" placeholder="e.g. 6281234567890"><small>Include country code without the + sign.</small></div><button class="button button-primary" data-action="generate-pairing">Generate pairing code</button><div class="pairing-result hidden" id="pairingResult"><span>DEMO PAIRING CODE</span><strong>PRM-482-916</strong></div></div><div class="simulation-note"><span data-icon="info"></span><span>This is a front-end simulation. No real WhatsApp session is created or connected.</span></div></article>
+            <article class="panel session-panel"><div class="panel-heading"><div><h3>Device sessions</h3><p>Manage connected bot instances.</p></div><span class="count-pill">2 devices</span></div><div class="device-row"><div class="device-icon"><span data-icon="smartphone"></span></div><div class="device-info"><strong>Prime Ultraa MD</strong><small>+62 812-3456-7890 · Main device</small><span class="device-status"><i></i> Connected (demo)</span></div><button class="icon-button" aria-label="More options" data-action="device-options"><span data-icon="more-horizontal"></span></button></div><div class="device-row"><div class="device-icon"><span data-icon="smartphone"></span></div><div class="device-info"><strong>Prime Ultraa Backup</strong><small>+62 813-4567-8901 · Secondary</small><span class="device-status"><i></i> Connected (demo)</span></div><button class="icon-button" aria-label="More options" data-action="device-options"><span data-icon="more-horizontal"></span></button></div><div class="session-footer"><span>Session isolation enabled</span><span data-icon="shield-check"></span></div></article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-endpoints">
+          <div class="page-heading"><div><div class="eyebrow">DEVELOPER RESOURCES</div><h1>API Endpoints</h1><p>Explore available resources and integrate Prime Ultraa Cloud into your application.</p></div><button class="button button-primary" data-action="copy-base-url"><span data-icon="copy"></span>Copy base URL</button></div>
+          <div class="endpoint-hero"><div><span class="banner-tag">REST API · VERSION 1</span><h2>One API. Complete control.</h2><p>Consistent, predictable endpoints for bot sessions, plugins, and usage data.</p></div><div class="base-url-box"><small>BASE URL</small><code>https://api.primeultraa.cloud/v1</code><button class="icon-button" data-action="copy-base-url" aria-label="Copy base URL"><span data-icon="copy"></span></button></div></div>
+          <div class="endpoint-toolbar"><div><h2>Endpoint directory</h2><p>Reference documentation for available API resources.</p></div><input class="search-input" id="endpointSearch" placeholder="Search endpoints..." type="search"></div>
+          <div class="endpoint-list" id="endpointList">
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method get">GET</span><code>/user/profile</code><span class="endpoint-desc">Retrieve authenticated user profile and subscription details.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/user/profile"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method post">POST</span><code>/bot/connect</code><span class="endpoint-desc">Initialize a new WhatsApp bot connection.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/bot/connect"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method post">POST</span><code>/bot/pairing</code><span class="endpoint-desc">Request a device pairing code.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/bot/pairing"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method get">GET</span><code>/bot/qr</code><span class="endpoint-desc">Retrieve the current connection QR payload.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/bot/qr"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method get">GET</span><code>/bot/status</code><span class="endpoint-desc">Check the status of a bot session.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/bot/status"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method post">POST</span><code>/bot/send-message</code><span class="endpoint-desc">Send a message through an active bot session.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/bot/send-message"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method get">GET</span><code>/plugins</code><span class="endpoint-desc">List plugins available to the current subscription.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/plugins"><span data-icon="copy"></span></button></article>
+            <article class="endpoint-item"><div class="endpoint-main"><span class="method get">GET</span><code>/usage</code><span class="endpoint-desc">Retrieve current quota and API usage statistics.</span></div><button class="icon-button" data-action="copy-endpoint" data-endpoint="/api/v1/usage"><span data-icon="copy"></span></button></article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-plugins">
+          <div class="page-heading"><div><div class="eyebrow">EXTENSIONS</div><h1>Plugin Center</h1><p>Extend your bot capabilities with modular automation tools.</p></div><span class="count-pill">8 enabled · 15 available</span></div>
+          <div class="plugin-grid">
+            <article class="plugin-card"><div class="plugin-icon" data-icon="sparkles"></div><div><h3>AI Assistant</h3><p>Conversational responses powered by your configured AI provider.</p></div><label class="switch"><input type="checkbox" checked><span></span></label><small>ENABLED</small></article>
+            <article class="plugin-card"><div class="plugin-icon" data-icon="image"></div><div><h3>Image Generator</h3><p>Generate visual assets from text prompts.</p></div><label class="switch"><input type="checkbox" checked><span></span></label><small>ENABLED</small></article>
+            <article class="plugin-card"><div class="plugin-icon" data-icon="download"></div><div><h3>Media Downloader</h3><p>Process supported media links and downloads.</p></div><label class="switch"><input type="checkbox"><span></span></label><small>AVAILABLE</small></article>
+            <article class="plugin-card"><div class="plugin-icon" data-icon="shield"></div><div><h3>Group Security</h3><p>Moderation rules and group protection controls.</p></div><label class="switch"><input type="checkbox" checked><span></span></label><small>ENABLED</small></article>
+            <article class="plugin-card"><div class="plugin-icon" data-icon="message-square"></div><div><h3>Auto Reply</h3><p>Configure automated replies based on keywords.</p></div><label class="switch"><input type="checkbox" checked><span></span></label><small>ENABLED</small></article>
+            <article class="plugin-card"><div class="plugin-icon" data-icon="users"></div><div><h3>Group Manager</h3><p>Manage welcome messages and member workflows.</p></div><label class="switch"><input type="checkbox"><span></span></label><small>AVAILABLE</small></article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-plans">
+          <div class="page-heading centered-heading"><div><div class="eyebrow">SIMPLE, TRANSPARENT PRICING</div><h1>Plans that scale with you</h1><p>Choose the capacity your automation workflow needs.</p></div></div>
+          <div class="pricing-grid">
+            <article class="pricing-card"><div class="plan-name">STARTER</div><h3>For personal projects</h3><div class="pricing-amount">Rp5.000<span>/month</span></div><p class="plan-summary">The essentials to get your automation started.</p><button class="button button-outline full-width" data-action="select-plan" data-plan="Starter">Choose Starter</button><div class="feature-divider"></div><ul><li><span data-icon="check"></span>500 API requests / day</li><li><span data-icon="check"></span>1 custom provider</li><li><span data-icon="check"></span>1 WhatsApp bot</li><li><span data-icon="check"></span>5 plugins</li><li><span data-icon="check"></span>3-day API logs</li></ul></article>
+            <article class="pricing-card"><div class="plan-name">BASIC</div><h3>For growing workflows</h3><div class="pricing-amount">Rp15.000<span>/month</span></div><p class="plan-summary">More room for multiple integrations.</p><button class="button button-outline full-width" data-action="select-plan" data-plan="Basic">Choose Basic</button><div class="feature-divider"></div><ul><li><span data-icon="check"></span>2,000 API requests / day</li><li><span data-icon="check"></span>3 custom providers</li><li><span data-icon="check"></span>2 WhatsApp bots</li><li><span data-icon="check"></span>15 plugins</li><li><span data-icon="check"></span>7-day API logs</li></ul></article>
+            <article class="pricing-card featured"><div class="popular-ribbon">MOST POPULAR</div><div class="plan-name">PRO</div><h3>For serious automation</h3><div class="pricing-amount">Rp30.000<span>/month</span></div><p class="plan-summary">Advanced capacity for demanding projects.</p><button class="button button-primary full-width" data-action="select-plan" data-plan="Pro">Choose Pro</button><div class="feature-divider"></div><ul><li><span data-icon="check"></span>5,000 API requests / day</li><li><span data-icon="check"></span>5 custom providers</li><li><span data-icon="check"></span>5 WhatsApp bots</li><li><span data-icon="check"></span>30 plugins</li><li><span data-icon="check"></span>14-day API logs</li></ul></article>
+            <article class="pricing-card"><div class="plan-name">BUSINESS</div><h3>For teams and operations</h3><div class="pricing-amount">Rp50.000<span>/month</span></div><p class="plan-summary">Higher limits for business workloads.</p><button class="button button-outline full-width" data-action="select-plan" data-plan="Business">Choose Business</button><div class="feature-divider"></div><ul><li><span data-icon="check"></span>15,000 API requests / day</li><li><span data-icon="check"></span>10 custom providers</li><li><span data-icon="check"></span>10 WhatsApp bots</li><li><span data-icon="check"></span>60 plugins</li><li><span data-icon="check"></span>30-day API logs</li></ul></article>
+          </div>
+          <p class="pricing-footnote">Enterprise plan: Rp100.000/month · 50,000 requests/day · 25 bots · unlimited providers and plugins · 90-day logs. Contact sales to configure.</p>
+        </section>
+
+        <section class="page-section" id="page-transactions"><div class="page-heading"><div><div class="eyebrow">BILLING</div><h1>Transactions</h1><p>Review subscription payments and billing activity.</p></div></div><article class="panel empty-panel"><span data-icon="receipt"></span><h3>No recent transactions</h3><p>Your payment history will appear here once a transaction is recorded.</p></article></section>
+        <section class="page-section" id="page-api-keys"><div class="page-heading"><div><div class="eyebrow">ACCESS CONTROL</div><h1>API Keys</h1><p>Manage credentials used to authenticate API requests.</p></div><button class="button button-primary" data-action="create-key">Create API key</button></div><article class="panel key-panel"><div><h3>Platform API Key</h3><p>Demo credential · shown partially for security</p><code>pu_live_••••••••••••••••••••a91c</code></div><span class="status success">Active</span></article></section>
+        <section class="page-section" id="page-logs"><div class="page-heading"><div><div class="eyebrow">OBSERVABILITY</div><h1>API Logs</h1><p>Inspect request history, response status, and usage patterns.</p></div></div><article class="panel empty-panel"><span data-icon="activity"></span><h3>Log explorer</h3><p>Detailed request logs will be available when the backend service is connected.</p></article></section>
+        <section class="page-section" id="page-settings"><div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Configure your account and workspace preferences.</p></div></div><article class="panel settings-panel"><div><h3>Workspace profile</h3><p>Update the public details associated with your workspace.</p></div><div class="field-group"><label>Workspace name</label><input value="Prime Ultraa Cloud Demo"></div><div class="field-group"><label>Contact email</label><input value="admin@primeultraa.cloud"></div><button class="button button-primary" data-action="save-settings">Save changes</button></article></section>
+        <section class="page-section" id="page-support"><div class="page-heading"><div><div class="eyebrow">SUPPORT</div><h1>Help Center</h1><p>Guides and resources for your workspace.</p></div></div><article class="panel empty-panel"><span data-icon="life-buoy"></span><h3>Documentation center</h3><p>Setup guides and support resources will be added here.</p></article></section>
+      </div>
+      <footer class="footer"><span>© 2026 Prime Ultraa Cloud. All rights reserved.</span><span>System status <i class="status-dot"></i> Operational · Demo UI</span></footer>
+    </main>
+  </div>
+  <div class="toast-message" id="toastMessage" role="status" aria-live="polite"></div>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
