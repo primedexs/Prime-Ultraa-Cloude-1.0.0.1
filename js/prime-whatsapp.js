@@ -37,6 +37,13 @@
   const SAMPLE = ['Halo, apakah layanan masih aktif?', 'Saya mau tanya harga paket Pro.', 'Terima kasih, sangat membantu.', 'Bisa minta bantuan setup bot?'];
   const session = { status: 'offline', startedAt: 0, timers: [], stats: { in: 0, out: 0, chats: 0, latency: 0 } };
   const tx = key => TEXT[key][isEN() ? 0 : 1];
+  let lastLang = '';
+
+  // Writes only when the text really changed. Writing identical text still creates DOM
+  // mutations, which the language observer reacts to, so an unconditional write loops forever.
+  const setText = (el, value) => {
+    if (el && el.textContent !== String(value)) el.textContent = value;
+  };
 
   // Replaces the "Device sessions" panel with the console, placed under the connect panel.
   function mountConsole() {
@@ -72,28 +79,33 @@
   function renderStats() {
     const on = session.status === 'connected';
     const { stats } = session;
-    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-    set('statStatus', tx(session.status));
-    set('statUptime', on ? formatUptime(Math.floor((Date.now() - session.startedAt) / 1000)) : '—');
-    set('statIn', stats.in);
-    set('statOut', stats.out);
-    set('statChats', stats.chats);
-    set('statLatency', on ? `${stats.latency} ms` : '—');
+    setText($('#statStatus'), tx(session.status));
+    setText($('#statUptime'), on ? formatUptime(Math.floor((Date.now() - session.startedAt) / 1000)) : '—');
+    setText($('#statIn'), stats.in);
+    setText($('#statOut'), stats.out);
+    setText($('#statChats'), stats.chats);
+    setText($('#statLatency'), on ? `${stats.latency} ms` : '—');
   }
 
   function renderStatus() {
     const pill = $('#consoleStatus');
     if (pill) {
-      pill.className = `pill ${PILL[session.status]}`;
-      pill.textContent = tx(session.status);
+      const className = `pill ${PILL[session.status]}`;
+      if (pill.className !== className) pill.className = className;
+      setText(pill, tx(session.status));
     }
     const disconnect = $('#consoleDisconnect');
     if (disconnect) disconnect.disabled = session.status === 'offline';
     renderStats();
   }
 
+  // Labels are rewritten only when the language actually changes.
   function renderLabels() {
-    $$('#botConsole [data-c]').forEach(el => { el.textContent = tx(el.dataset.c); });
+    const lang = document.documentElement.lang;
+    if (lang !== lastLang) {
+      lastLang = lang;
+      $$('#botConsole [data-c]').forEach(el => setText(el, tx(el.dataset.c)));
+    }
     renderStatus();
   }
 
