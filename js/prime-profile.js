@@ -1,71 +1,272 @@
-/* Profile, preferences and appearance for Prime Ultraa Cloud. */
+/* Profile menu, language switch, theme switch and profile settings for Prime Ultraa Cloud. */
 (() => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
-  const get = (k, fallback = '') => { try { return localStorage.getItem(k) ?? fallback; } catch { return fallback; } };
-  const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
-  const initials = s => (s || 'Default User').trim().split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase();
-  const labels = {
-    en: { 'Ringkasan':'Overview','Bot WhatsApp':'WhatsApp Bot','Endpoint API':'API Endpoints','Pusat Plugin':'Plugin Center','Langganan':'Subscription','Transaksi':'Transactions','Kunci API':'API Keys','Log API':'API Logs','Pengaturan':'Settings','Pusat Bantuan':'Help Center','Ruang kerja':'Workspace','RUANG KERJA':'WORKSPACE','MANAJEMEN':'MANAGEMENT','Butuh bantuan?':'Need assistance?','Buka pusat bantuan →':'Open help center →','Nama tampilan':'Display name','Alamat email':'Email address','Foto profil':'Profile photo','Simpan profil':'Save profile','Kelola profil dan preferensi aplikasi.':'Manage profile details and application preferences.','Pantau infrastruktur bot dan aktivitas API Anda.':'Monitor your bot infrastructure and API activity in one place.','Segarkan data':'Refresh data','Ringkasan penggunaan':'Usage summary','Aktivitas API terbaru':'Recent API activity','Paket saat ini':'Current plan','Atur langganan':'Manage subscription','Kembali':'Back','Buka Bot WhatsApp':'Open WhatsApp Bot','Perbarui profil':'Update profile','Mode simulasi':'SIMULATION MODE','Buat pratinjau QR':'Generate QR preview','Buat pratinjau kode pairing':'Generate pairing preview','Endpoint API':'API Endpoints','Cari endpoint...':'Search endpoints...','Pusat plugin':'Plugin Center','Paket langganan':'Subscription plans','Buat Kunci API':'Generate API Key','Salin Kunci API':'Copy API Key','Mode terang':'Light mode','Mode gelap':'Dark mode','Profil berhasil disimpan.':'Profile saved successfully.','Format email tidak valid.':'Invalid email format.' },
-    id: { 'Overview':'Ringkasan','WhatsApp Bot':'Bot WhatsApp','API Endpoints':'Endpoint API','Plugin Center':'Pusat Plugin','Subscription':'Langganan','Transactions':'Transaksi','API Keys':'Kunci API','API Logs':'Log API','Settings':'Pengaturan','Help Center':'Pusat Bantuan','Workspace':'Ruang kerja','WORKSPACE':'RUANG KERJA','MANAGEMENT':'MANAJEMEN','Need assistance?':'Butuh bantuan?','Open help center →':'Buka pusat bantuan →','Display name':'Nama tampilan','Email address':'Alamat email','Profile photo':'Foto profil','Save profile':'Simpan profil','Manage profile details and application preferences.':'Kelola profil dan preferensi aplikasi.','Monitor your bot infrastructure and API activity in one place.':'Pantau infrastruktur bot dan aktivitas API Anda.','Refresh data':'Segarkan data','Usage summary':'Ringkasan penggunaan','Recent API activity':'Aktivitas API terbaru','Current plan':'Paket saat ini','Manage subscription':'Atur langganan','Back':'Kembali','Open WhatsApp Bot':'Buka Bot WhatsApp','Update profile':'Perbarui profil','SIMULATION MODE':'MODE SIMULASI','Generate QR preview':'Buat pratinjau QR','Generate pairing preview':'Buat pratinjau kode pairing','Search endpoints...':'Cari endpoint...','Subscription plans':'Paket langganan','Generate API Key':'Buat Kunci API','Copy API Key':'Salin Kunci API','Light mode':'Mode terang','Dark mode':'Mode gelap','Profile saved successfully.':'Profil berhasil disimpan.','Invalid email format.':'Format email tidak valid.' }
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const store = {
+    get: (key, fallback = '') => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
+    set: (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } }
   };
-  const translate = lang => {
+
+  if (!document.getElementById('primeProfileStyles')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.id = 'primeProfileStyles';
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = 'css/prime-profile.css';
+    document.head.append(stylesheet);
+  }
+
+  const svg = body => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const ICON = {
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+  };
+
+  // Teks statis halaman utama: English -> Bahasa Indonesia.
+  const PAIRS = [
+    ['Overview', 'Ringkasan'], ['WhatsApp Bot', 'Bot WhatsApp'], ['API Endpoints', 'Endpoint API'],
+    ['Plugin Center', 'Pusat Plugin'], ['Subscription', 'Langganan'], ['Transactions', 'Transaksi'],
+    ['API Keys', 'Kunci API'], ['API Logs', 'Log API'], ['Settings', 'Pengaturan'],
+    ['Help Center', 'Pusat Bantuan'], ['Back', 'Kembali'], ['Workspace', 'Ruang kerja'],
+    ['WORKSPACE', 'RUANG KERJA'], ['MANAGEMENT', 'MANAJEMEN'], ['Need assistance?', 'Butuh bantuan?'],
+    ['Premium member', 'Anggota premium'], ['WORKSPACE OVERVIEW', 'RINGKASAN RUANG KERJA'],
+    ['Refresh data', 'Segarkan data'], ['Usage summary', 'Ringkasan penggunaan'],
+    ['API Requests', 'Permintaan API'], ['Active Bots', 'Bot aktif'],
+    ['API Success Rate', 'Tingkat keberhasilan API'], ['Recent API activity', 'Aktivitas API terbaru'],
+    ['Current plan', 'Paket saat ini'], ['Manage subscription', 'Atur langganan'],
+    ['View all →', 'Lihat semua →'], ['Configure your bot', 'Atur bot Anda'],
+    ['Method', 'Metode'], ['Time', 'Waktu'], ['Just now', 'Baru saja'],
+    ['WORKSPACE PREFERENCES', 'PREFERENSI RUANG KERJA'], ['Display name', 'Nama tampilan'],
+    ['Email address', 'Alamat email'], ['Profile photo', 'Foto profil'], ['Save profile', 'Simpan profil'],
+    ['Profile picture', 'Gambar profil'],
+    ['JPG, PNG, GIF or WebP · max 2 MB', 'JPG, PNG, GIF atau WebP · maks. 2 MB'],
+    ['Manage profile', 'Kelola profil'], ['CONNECTION MANAGEMENT', 'MANAJEMEN KONEKSI'],
+    ['SIMULATION MODE', 'MODE SIMULASI'], ['Generate QR preview', 'Buat pratinjau QR'],
+    ['Copy base URL', 'Salin URL dasar']
+  ];
+  const TO_ID = new Map(PAIRS);
+  const TO_EN = new Map(PAIRS.map(([en, id]) => [id, en]));
+  const RULE_TO_ID = [/^(\d+) enabled · (\d+) available$/, '$1 aktif · $2 tersedia'];
+  const RULE_TO_EN = [/^(\d+) aktif · (\d+) tersedia$/, '$1 enabled · $2 available'];
+
+  let lang = store.get('prime_language', 'id') === 'en' ? 'en' : 'id';
+  let theme = store.get('prime_theme', 'light') === 'dark' ? 'dark' : 'light';
+  const L = (en, id) => (lang === 'id' ? id : en);
+
+  function translateText(key) {
+    const map = lang === 'id' ? TO_ID : TO_EN;
+    const rule = lang === 'id' ? RULE_TO_ID : RULE_TO_EN;
+    if (map.has(key)) return map.get(key);
+    return rule[0].test(key) ? key.replace(rule[0], rule[1]) : null;
+  }
+
+  // Re-applies the language to text added later by other scripts (menus, toasts, plugin lists).
+  const observer = new MutationObserver(() => applyLanguage());
+  const OBSERVE = { childList: true, subtree: true, characterData: true };
+
+  function applyLanguage() {
+    observer.disconnect();
     document.documentElement.lang = lang;
-    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (labels[lang]?.[key]) el.textContent = labels[lang][key]; });
-    document.querySelectorAll('[data-page]').forEach(el => { const raw = el.dataset.originalLabel || el.textContent.trim(); if (!el.dataset.originalLabel) el.dataset.originalLabel = raw; el.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = (labels[lang]?.[n.nodeValue.trim()] || labels[lang === 'id' ? 'en' : 'id']?.[n.nodeValue.trim()] || n.nodeValue).replace(/^.*$/, labels[lang]?.[n.nodeValue.trim()] || n.nodeValue); }); });
-    const code = $('#primeLanguage .language-code'); if (code) code.textContent = lang.toUpperCase();
-  };
-  const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
-  const paths = { moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0-20"/>' };
-  const setTheme = theme => {
-    theme = theme === 'dark' ? 'dark' : 'light'; document.documentElement.dataset.theme = theme; set('prime_theme', theme);
-    const button = $('#primeTheme'); if (button) { button.innerHTML = `${icon(paths[theme === 'dark' ? 'sun' : 'moon'])}<span class="sr-only">Toggle theme</span>`; button.title = theme === 'dark' ? 'Light mode' : 'Dark mode'; button.setAttribute('aria-label', button.title); }
-  };
-  const addControl = (id, content, title, action) => {
-    if ($('#' + id)) return;
-    const host = $('.top-actions'); if (!host) return;
-    const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'icon-btn preference-toggle'; b.innerHTML = content; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', action); host.insertBefore(b, $('.profile-wrap', host) || null);
-  };
-  const renderProfile = () => {
-    const name = get('prime_name', 'Default User'), email = get('prime_email', 'user@primeultraa.cloud'), photo = get('prime_photo');
-    if ($('#headerName')) $('#headerName').textContent = name;
-    if ($('#headerRole')) $('#headerRole').textContent = get('prime_role', 'Premium member');
-    const avatar = $('#avatarSmall');
-    if (avatar) { avatar.textContent = photo ? '' : initials(name); avatar.style.backgroundImage = photo ? `url("${photo}")` : ''; avatar.classList.toggle('has-photo', Boolean(photo)); }
-    const menu = $('#profileMenu');
-    if (menu) {
-      menu.innerHTML = '<div class="profile-card-head"><span class="avatar profile-card-avatar" id="primeProfileAvatar"></span><div><strong id="primeProfileName"></strong><small id="primeProfileEmail"></small></div></div><button type="button" class="profile-menu-action" id="primeOpenSettings">⚙ <span>Manage profile</span></button>';
-      $('#primeProfileName').textContent = name; $('#primeProfileEmail').textContent = email;
-      const a = $('#primeProfileAvatar'); a.textContent = photo ? '' : initials(name); a.style.backgroundImage = photo ? `url("${photo}")` : '';
-    }
-  };
-  const init = () => {
-    addControl('primeTheme', '', 'Toggle theme', () => setTheme(get('prime_theme', 'light') === 'dark' ? 'light' : 'dark'));
-    addControl('primeLanguage', `${icon(paths.globe)}<span class="language-code"></span>`, 'Change language', () => { const next = get('prime_language', 'id') === 'id' ? 'en' : 'id'; set('prime_language', next); translate(next); window.PrimeToast?.(next === 'id' ? 'Bahasa Indonesia' : 'English'); });
-    setTheme(get('prime_theme', 'light')); translate(get('prime_language', 'id'));
-    const trigger = $('#profileTrigger'), menu = $('#profileMenu'); renderProfile();
-    trigger?.addEventListener('click', e => { e.stopPropagation(); const open = menu?.classList.toggle('hidden') === false; trigger.setAttribute('aria-expanded', String(open)); });
-    document.addEventListener('click', e => { if (menu && !menu.contains(e.target) && !trigger?.contains(e.target)) { menu.classList.add('hidden'); trigger?.setAttribute('aria-expanded', 'false'); } });
-    $('#primeOpenSettings')?.addEventListener('click', () => { menu?.classList.add('hidden'); document.querySelector('[data-page="settings"]')?.click(); });
-    const nameInput = $('#settingsName'), emailInput = $('#settingsEmail'), photoInput = $('#settingsPhoto'), saveButton = $('#saveProfile');
-    if (nameInput) nameInput.value = get('prime_name', nameInput.value || 'Default User');
-    if (emailInput) emailInput.value = get('prime_email', emailInput.value || 'user@primeultraa.cloud');
-    if (photoInput) photoInput.accept = 'image/*';
-    const updatePreview = src => {
-      if (!photoInput?.parentElement) return;
-      let preview = $('#primePhotoPreview'); if (!preview) { preview = document.createElement('div'); preview.id = 'primePhotoPreview'; preview.className = 'profile-photo-preview'; photoInput.parentElement.insertBefore(preview, photoInput); }
-      preview.innerHTML = '<span class="avatar preview-avatar"></span><span><strong>Profile picture</strong><small>JPG, PNG, GIF or WebP · max 2 MB</small></span>';
-      const av = $('.preview-avatar', preview), image = src || get('prime_photo'); av.textContent = image ? '' : initials(nameInput?.value || get('prime_name', 'Default User')); av.style.backgroundImage = image ? `url("${image}")` : '';
-    };
-    updatePreview();
-    photoInput?.addEventListener('change', () => { const f = photoInput.files?.[0]; if (!f) return; if (!f.type.startsWith('image/') || f.size > 2 * 1024 * 1024) { window.PrimeToast?.('Pilih gambar maksimal 2 MB.', true); photoInput.value = ''; return; } const r = new FileReader(); r.onload = () => updatePreview(String(r.result)); r.readAsDataURL(f); });
-    nameInput?.addEventListener('input', () => { if (!get('prime_photo')) updatePreview(); });
-    saveButton?.addEventListener('click', e => {
-      e.preventDefault(); const name = nameInput?.value.trim(), email = emailInput?.value.trim();
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) { window.PrimeToast?.('Masukkan nama dan email yang valid.', true); return; }
-      const finish = photo => { if (!set('prime_name', name) || !set('prime_email', email) || (photo && !set('prime_photo', photo))) { window.PrimeToast?.('Penyimpanan browser penuh.', true); return; } renderProfile(); updatePreview(photo || get('prime_photo')); window.PrimeToast?.('Profil berhasil disimpan.'); };
-      const f = photoInput?.files?.[0]; if (f) { const r = new FileReader(); r.onload = () => finish(String(r.result)); r.onerror = () => window.PrimeToast?.('Gagal membaca foto.', true); r.readAsDataURL(f); } else finish(get('prime_photo'));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: node => (/^(SCRIPT|STYLE)$/.test(node.parentNode?.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
     });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const raw = node.nodeValue;
+      const key = raw.trim();
+      const next = key ? translateText(key) : null;
+      if (next !== null && next !== key) node.nodeValue = raw.replace(key, () => next);
+    });
+    document.querySelectorAll('[placeholder]').forEach(el => {
+      const next = translateText(el.getAttribute('placeholder').trim());
+      if (next !== null) el.setAttribute('placeholder', next);
+    });
+    renderControls();
+    observer.observe(document.body, OBSERVE);
+  }
+
+  function renderControls() {
+    const themeButton = $('#primeTheme');
+    if (themeButton) {
+      const label = L(theme === 'dark' ? 'Light mode' : 'Dark mode', theme === 'dark' ? 'Mode terang' : 'Mode gelap');
+      themeButton.innerHTML = svg(theme === 'dark' ? ICON.sun : ICON.moon);
+      themeButton.title = label;
+      themeButton.setAttribute('aria-label', label);
+    }
+    const languageButton = $('#primeLanguage');
+    if (languageButton) {
+      const label = L('Change language', 'Ganti bahasa');
+      languageButton.innerHTML = svg(ICON.globe) + `<span class="lang-code">${lang.toUpperCase()}</span>`;
+      languageButton.title = label;
+      languageButton.setAttribute('aria-label', label);
+    }
+  }
+
+  function setTheme(next) {
+    theme = next;
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    store.set('prime_theme', next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0d1823' : '#f4faff');
+    applyLanguage();
+  }
+
+  function toggleLanguage() {
+    lang = lang === 'id' ? 'en' : 'id';
+    store.set('prime_language', lang);
+    applyLanguage();
+    window.PrimeToast?.(lang === 'id' ? 'Bahasa Indonesia' : 'English');
+  }
+
+  function addPreferenceButtons() {
+    const actions = $('.top-actions');
+    if (!actions || $('#primeTheme')) return;
+    const profileWrap = $('.profile-wrap', actions);
+    const themeButton = document.createElement('button');
+    const languageButton = document.createElement('button');
+    themeButton.id = 'primeTheme';
+    languageButton.id = 'primeLanguage';
+    [themeButton, languageButton].forEach(button => {
+      button.type = 'button';
+      button.className = 'icon-btn preference-toggle';
+      actions.insertBefore(button, profileWrap);
+    });
+    themeButton.addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark'));
+    languageButton.addEventListener('click', toggleLanguage);
+  }
+
+  function initials(name) {
+    return (name || 'Default User').trim().split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase();
+  }
+
+  function setAvatar(element, name, photo) {
+    if (!element) return;
+    element.textContent = photo ? '' : initials(name);
+    element.style.backgroundImage = photo ? `url("${photo}")` : '';
+    element.classList.toggle('has-photo', Boolean(photo));
+  }
+
+  function renderProfile() {
+    const name = store.get('prime_name', 'Default User');
+    const email = store.get('prime_email', 'user@primeultraa.cloud');
+    const photo = store.get('prime_photo');
+    const role = store.get('prime_role', 'Premium member');
+    const headerName = $('#headerName');
+    const headerRole = $('#headerRole');
+    const menu = $('#profileMenu');
+    if (headerName) headerName.textContent = name;
+    if (headerRole) headerRole.textContent = role;
+    setAvatar($('#avatarSmall'), name, photo);
+    if (!menu) return;
+    menu.innerHTML = `<div class="profile-menu-head"><span class="avatar profile-menu-avatar" id="primeMenuAvatar"></span><strong class="profile-menu-name"></strong><small class="profile-menu-email"></small><span class="profile-menu-role"></span></div><div class="profile-menu-body"><button type="button" class="profile-menu-action" id="primeOpenSettings">${svg(ICON.user)}<span>Manage profile</span></button></div>`;
+    $('.profile-menu-name', menu).textContent = name;
+    $('.profile-menu-email', menu).textContent = email;
+    $('.profile-menu-role', menu).textContent = role;
+    setAvatar($('#primeMenuAvatar', menu), name, photo);
+  }
+
+  function initProfileMenu() {
+    const trigger = $('#profileTrigger');
+    const menu = $('#profileMenu');
+    if (!trigger || !menu) return;
+    const close = () => {
+      menu.classList.add('hidden');
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+    trigger.addEventListener('click', event => {
+      event.stopPropagation();
+      const open = menu.classList.toggle('hidden') === false;
+      trigger.setAttribute('aria-expanded', String(open));
+    });
+    menu.addEventListener('click', event => {
+      if (!event.target.closest('#primeOpenSettings')) return;
+      close();
+      document.querySelector('[data-page="settings"]')?.click();
+    });
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target) && !trigger.contains(event.target)) close();
+    });
+  }
+
+  function initSettings() {
+    const nameInput = $('#settingsName');
+    const emailInput = $('#settingsEmail');
+    const photoInput = $('#settingsPhoto');
+    const saveButton = $('#saveProfile');
+    if (!nameInput || !emailInput) return;
+    nameInput.value = store.get('prime_name', nameInput.value || 'Default User');
+    emailInput.value = store.get('prime_email', emailInput.value || 'user@primeultraa.cloud');
+    if (photoInput) photoInput.accept = 'image/*';
+    const toast = (en, id, error = false) => window.PrimeToast?.(L(en, id), error);
+
+    function updatePreview(src) {
+      if (!photoInput?.parentElement) return;
+      let preview = $('#primePhotoPreview');
+      if (!preview) {
+        preview = document.createElement('div');
+        preview.id = 'primePhotoPreview';
+        preview.className = 'profile-photo-preview';
+        preview.innerHTML = '<span class="avatar preview-avatar"></span><span><strong>Profile picture</strong><small>JPG, PNG, GIF or WebP · max 2 MB</small></span>';
+        photoInput.parentElement.insertBefore(preview, photoInput);
+      }
+      setAvatar($('.preview-avatar', preview), nameInput.value.trim() || store.get('prime_name', 'Default User'), src || store.get('prime_photo'));
+    }
+
+    updatePreview();
+    photoInput?.addEventListener('change', () => {
+      const file = photoInput.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) {
+        toast('Choose an image up to 2 MB.', 'Pilih gambar maksimal 2 MB.', true);
+        photoInput.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => updatePreview(String(reader.result));
+      reader.readAsDataURL(file);
+    });
+    nameInput.addEventListener('input', () => {
+      if (!store.get('prime_photo')) updatePreview();
+    });
+    saveButton?.addEventListener('click', event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast('Enter a valid name and email.', 'Masukkan nama dan email yang valid.', true);
+        return;
+      }
+      const finish = photo => {
+        const saved = store.set('prime_name', name) && store.set('prime_email', email) && (!photo || store.set('prime_photo', photo));
+        if (!saved) {
+          toast('Browser storage is full.', 'Penyimpanan browser penuh.', true);
+          return;
+        }
+        renderProfile();
+        updatePreview(photo);
+        toast('Profile saved successfully.', 'Profil berhasil disimpan.');
+      };
+      const file = photoInput?.files?.[0];
+      if (!file) {
+        finish('');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => finish(String(reader.result));
+      reader.onerror = () => toast('Could not read the photo.', 'Gagal membaca foto.', true);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const init = () => {
+    addPreferenceButtons();
+    setTheme(theme);
+    renderProfile();
+    initProfileMenu();
+    initSettings();
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
