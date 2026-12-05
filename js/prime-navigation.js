@@ -1,4 +1,4 @@
-/* Accessible single-page navigation and workspace shortcuts. */
+/* Accessible single-page navigation, sidebar Back button and API key visibility. */
 (() => {
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -35,28 +35,22 @@
     const crumb = $('#crumbCurrent');
     if (crumb) crumb.textContent = pageTitle(name);
     document.title = `${pageTitle(name)} · Prime Ultraa Cloud`;
-    const hash = `#${name}`;
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
     if (window.innerWidth <= 820) sidebar.classList.remove('open');
-    $('#sidebarMoreMenu')?.classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function addSidebarMenu() {
-    if ($('#sidebarMore')) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'sidebar-quick-menu';
-    wrap.innerHTML = `
-      <button type="button" class="sidebar-more" id="sidebarMore" aria-label="Buka menu fitur" aria-expanded="false" aria-controls="sidebarMoreMenu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-        <span>Menu fitur</span>
-      </button>
-      <div id="sidebarMoreMenu" class="sidebar-more-menu hidden" role="menu"></div>`;
-    const menu = $('#sidebarMoreMenu', wrap);
-    const destinations = [...new Map(navLinks.filter(link => link.dataset.page).map(link => [link.dataset.page, pageTitle(link.dataset.page)])).entries()];
-    menu.innerHTML = destinations.map(([name, title]) => `<button type="button" role="menuitem" data-page="${name}">${title}</button>`).join('') +
-      '<button type="button" role="menuitem" data-sidebar-action="collapse">Ciutkan sidebar</button>';
-    sidebar.prepend(wrap);
+  const goBack = () => show(historyStack.pop() || 'overview', false);
+
+  // Replaces the former "Menu fitur" box with a Back button above the logo.
+  function addSidebarBack() {
+    if ($('#sidebarBack')) return;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.id = 'sidebarBack';
+    back.className = 'sidebar-back';
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Back</span>';
+    sidebar.prepend(back);
   }
 
   function addBackButtons() {
@@ -97,7 +91,7 @@
     });
   }
 
-  addSidebarMenu();
+  addSidebarBack();
   addBackButtons();
   addApiKeyVisibilityControl();
 
@@ -109,25 +103,15 @@
       return;
     }
     if (event.target.closest('#mobileToggle')) sidebar.classList.toggle('open');
-    if (event.target.closest('#sidebarMore')) {
-      const menu = $('#sidebarMoreMenu');
-      const expanded = menu?.classList.toggle('hidden') === false;
-      $('#sidebarMore')?.setAttribute('aria-expanded', String(expanded));
-    }
-    if (event.target.closest('[data-action="back"]')) show(historyStack.pop() || 'overview', false);
-    const action = event.target.closest('[data-sidebar-action]')?.dataset.sidebarAction;
-    if (action === 'collapse') sidebar.classList.toggle('collapsed');
-    if (action) $('#sidebarMoreMenu')?.classList.add('hidden');
+    if (event.target.closest('#sidebarBack, [data-action="back"]')) goBack();
   });
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       sidebar.classList.remove('open');
       $('#profileMenu')?.classList.add('hidden');
-      $('#sidebarMoreMenu')?.classList.add('hidden');
-      $('#sidebarMore')?.setAttribute('aria-expanded', 'false');
     }
-    if ((event.altKey || event.metaKey) && event.key === 'ArrowLeft') show(historyStack.pop() || 'overview', false);
+    if ((event.altKey || event.metaKey) && event.key === 'ArrowLeft') goBack();
   });
   window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'overview', false));
   const initial = location.hash.slice(1);
