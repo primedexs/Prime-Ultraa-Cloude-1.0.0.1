@@ -1,11 +1,13 @@
-/* Profile menu, theme and language controls, sidebar Back button and dark-theme details. */
+/* Profile menu, theme and language controls, sidebar Back button, and dark theme. */
 :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
 
+/* Theme and language buttons in the top bar */
 .top-actions .preference-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
 .top-actions .preference-toggle:hover{border-color:var(--blue);background:var(--sky)}
 .preference-toggle svg{width:19px;height:19px;flex:0 0 auto}
 .lang-code{font-size:11px;font-weight:800;letter-spacing:.04em}
 
+/* Profile menu: photo at the top, then name, email and role */
 .profile-menu{display:block;gap:0;width:300px;max-width:calc(100vw - 24px);padding:0;overflow:hidden;border-radius:16px}
 .profile-menu .profile-menu-head{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 18px 18px;text-align:center;background:var(--sky);border-bottom:1px solid var(--line)}
 .profile-menu .profile-menu-avatar{width:68px;height:68px;margin-bottom:6px;font-size:22px;box-shadow:0 0 0 4px #fff;background-color:#fff}
@@ -17,33 +19,81 @@
 .profile-menu .profile-menu-action svg{width:18px;height:18px;flex:0 0 auto;color:var(--blue)}
 .profile-menu .profile-menu-action:hover{background:var(--sky)}
 
+/* Settings: photo preview */
 .profile-photo-preview{display:flex;align-items:center;gap:12px;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f7faff}
 .profile-photo-preview .preview-avatar{width:48px;height:48px;font-size:16px;flex:0 0 auto}
 .profile-photo-preview strong{display:block;color:var(--ink);font-size:13px}
 .profile-photo-preview small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
 
+/* Sidebar Back button (replaces "Menu fitur") */
 .sidebar .sidebar-back{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin:0 0 18px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .sidebar .sidebar-back svg{width:18px;height:18px;flex:0 0 auto}
 .sidebar .sidebar-back:hover,.sidebar .sidebar-back:focus-visible{border-color:var(--blue);background:var(--sky);color:var(--blue)}
 
-:root[data-theme="dark"] .top-actions .preference-toggle,
-:root[data-theme="dark"] .sidebar .sidebar-back,
-:root[data-theme="dark"] .btn:not(.primary):not(.light){background:#111e2b;color:#c9d6e2;border-color:#26394b}
+/* ===== Dark theme: active only when <html data-theme="dark"> ===== */
+:root[data-theme="dark"]{--ink:#e7eef6;--muted:#9fb1c2;--line:#26394b;--blue:#70c1ff;--sky:#172e42;--shadow:0 12px 32px #00000059;color-scheme:dark}
+:root[data-theme="dark"] body{background:#0b1620}
+:root[data-theme="dark"] .topbar{background:#0f1d2aeb;border-bottom-color:var(--line)}
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .settings,
+:root[data-theme="dark"] .profile-menu,
+:root[data-theme="dark"] .endpoint-list,
+:root[data-theme="dark"] .plugin-card,
+:root[data-theme="dark"] .pricing-card,
+:root[data-theme="dark"] .key-item,
+:root[data-theme="dark"] .key-row{background:#111e2b;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .support,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .profile-photo-preview{background:#162636;border-color:var(--line);color:#c9d6e2}
+:root[data-theme="dark"] .qr-frame{background:#162636;border-color:#2a4a63}
+:root[data-theme="dark"] .pair-code{background:#172e42;color:#70c1ff}
+:root[data-theme="dark"] .key-panel code{background:#0d1823;border-color:var(--line);color:#c9d6e2}
+:root[data-theme="dark"] .progress{background:#26394b}
+:root[data-theme="dark"] .avatar{background-color:#172e42;color:#70c1ff}
 :root[data-theme="dark"] .profile-menu .profile-menu-head{background:#162636}
 :root[data-theme="dark"] .profile-menu .profile-menu-avatar{background-color:#111e2b;box-shadow:0 0 0 4px #162636}
 :root[data-theme="dark"] .profile-menu .profile-menu-role{background:#111e2b}
-:root[data-theme="dark"] .profile-photo-preview,
-:root[data-theme="dark"] .qr-frame,
-:root[data-theme="dark"] .pair-code,
-:root[data-theme="dark"] .notice,
-:root[data-theme="dark"] .endpoint-list,
-:root[data-theme="dark"] .endpoint-row,
-:root[data-theme="dark"] .key-row{background:#162636;border-color:#26394b;color:#e7eef6}
-:root[data-theme="dark"] .toast{color:#e7eef6;text-shadow:0 1px 10px #0d1823,0 0 18px #0d1823}
-:root[data-theme="dark"] th,
-:root[data-theme="dark"] td{color:#b7c6d4}
+:root[data-theme="dark"] .plugin-icon{background:#172e42;color:#70c1ff}
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .nav-link{color:#a9bacb}
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .nav-link.active{background:#1a3347;color:#70c1ff}
+:root[data-theme="dark"] .top-actions .preference-toggle,
+:root[data-theme="dark"] .sidebar .sidebar-back,
+:root[data-theme="dark"] .btn:not(.primary):not(.light){background:#111e2b;color:#c9d6e2;border-color:#2a4053}
+:root[data-theme="dark"] .top-actions .preference-toggle:hover,
+:root[data-theme="dark"] .sidebar .sidebar-back:hover,
+:root[data-theme="dark"] .btn:not(.primary):not(.light):hover{background:#172e42;color:#70c1ff;border-color:#70c1ff}
+:root[data-theme="dark"] .support p,
+:root[data-theme="dark"] .support small,
+:root[data-theme="dark"] .tab-pane label,
+:root[data-theme="dark"] .settings label{color:#9fb1c2}
+:root[data-theme="dark"] .support a,
+:root[data-theme="dark"] .panel-head a,
+:root[data-theme="dark"] .endpoint-row button,
+:root[data-theme="dark"] .key-row button,
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .method,
+:root[data-theme="dark"] .tab.active{color:#70c1ff}
+:root[data-theme="dark"] .tab.active{border-bottom-color:#70c1ff}
+:root[data-theme="dark"] .tab{color:#a3b2c2}
+:root[data-theme="dark"] .crumb span{color:#4d6276}
+:root[data-theme="dark"] .crumb b,
+:root[data-theme="dark"] .detail b{color:var(--ink)}
+:root[data-theme="dark"] th{color:#8fa3b5}
+:root[data-theme="dark"] td{color:#b7c6d4;border-bottom-color:#1d2f40}
 :root[data-theme="dark"] td code,
 :root[data-theme="dark"] .endpoint-row code{color:#9fc3dd}
-:root[data-theme="dark"] .tab{color:#a3b2c2}
-:root[data-theme="dark"] .tab.active{color:#70c1ff}
-:root[data-theme="dark"] .plugin-icon{background:#172e42;color:#70c1ff}
+:root[data-theme="dark"] .status.ok,
+:root[data-theme="dark"] .connected{color:#5fd6a6}
+:root[data-theme="dark"] .pill.green{background:#15322a;color:#6ddaa6}
+:root[data-theme="dark"] .pill.blue{background:#16324a;color:#7cc8ff}
+:root[data-theme="dark"] .pill.amber{background:#3a2c14;color:#f2c57f}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .search{background:#0d1823;color:var(--ink);border-color:#2a4053}
+:root[data-theme="dark"] #chatInput{border-color:#2a4053!important}
+:root[data-theme="dark"] .toast{color:#e7eef6;text-shadow:0 1px 10px #0d1823,0 0 18px #0d1823}
