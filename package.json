@@ -1,0 +1,16 @@
+{
+  "name": "prime-ultraa-cloud",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/support.test.mjs",
+    "check": "node --check api/support/chat.js && node --check lib/support/core.js && node --check lib/support/system-prompt.js && node --check lib/support/knowledge-base.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}
