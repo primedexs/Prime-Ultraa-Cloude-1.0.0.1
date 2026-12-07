@@ -54,7 +54,7 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const AI_ENDPOINT = ''; // Isi dengan URL backend AI Anda. Jangan menaruh API key di halaman ini.
+  const AI_ENDPOINT = '/api/support/chat'; 
   const chatLog = byId('chatLog'), chatForm = byId('chatForm'), chatInput = byId('chatInput');
   const addMessage = (who, text) => {
     const p = document.createElement('p'), label = document.createElement('b');
