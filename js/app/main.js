@@ -1,12 +1,13 @@
-/* App entry point: boot, session check, preferences, sidebar, routing, auth screens, and the overview.
-   The remaining dashboard sections are added in the next delivery. */
+/* App entry point: boot, session check, preferences, sidebar, routing, auth screens, and overview.
+   The other dashboard sections are rendered by dashboard.js. Theme and language are display preferences only. */
 import { $, h, notify, setBusy, stateBlock, t, isEnglish } from './dom.js';
 import { get, isPrimaryOrigin, PRIMARY_ORIGIN } from './api.js';
 import { login, logout, register, restoreSession, validateLogin, validateRegistration } from './auth.js';
 import { createRouter } from './router.js';
 import { applyStaticText, getLanguage, setLanguage } from './i18n.js';
+import { renderSection, resetAccountState } from './dashboard.js';
 
-// Values written by the old demo, including raw API keys. They are removed from this browser on every load.
+// Keys written by the old demo, including raw API keys. They are removed from this browser on every load.
 const LEGACY_KEYS = [
   'prime_name', 'prime_email', 'prime_photo', 'prime_role', 'prime_plan',
   'prime_custom_keys', 'prime_logs', 'prime_plugins', 'prime_api_keys', 'prime_console',
@@ -63,12 +64,16 @@ function retryButton(action) {
   return h('button', { class: 'btn primary', type: 'button', onClick: action }, t('Coba lagi', 'Try again'));
 }
 
+function errorLine() {
+  return h('p', { class: 'muted', role: 'alert', style: 'color:#b44b4b', hidden: true });
+}
+
 function showError(element, message) {
-  element.textContent = message;
+  element.textContent = message || '';
   element.hidden = !message;
 }
 
-// Theme and language are display preferences only.
+// Theme and language are display preferences. They are saved locally and never used for account data.
 function applyTheme(theme) {
   const next = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = next;
@@ -117,10 +122,18 @@ function clearLegacyStorage() {
   }
 }
 
+function loadAppStyles() {
+  if (document.getElementById('appStyles')) return;
+  const link = document.createElement('link');
+  link.id = 'appStyles';
+  link.rel = 'stylesheet';
+  link.href = 'css/app.css';
+  document.head.append(link);
+}
+
 function updateAvatar(user) {
   const email = user?.email || '';
-  const avatar = $('#userAvatar');
-  avatar.textContent = email ? email.charAt(0).toUpperCase() : '?';
+  $('#userAvatar').textContent = email ? email.charAt(0).toUpperCase() : '?';
 }
 
 function passwordToggle(input) {
@@ -139,9 +152,9 @@ function authPanel(children) {
 }
 
 function renderLogin() {
-  const error = h('p', { class: 'muted', role: 'alert', style: 'color:#b44b4b', hidden: true });
+  const feedback = errorLine();
   const email = h('input', { type: 'email', name: 'email', autocomplete: 'email', maxlength: 254, required: true });
-  const password = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', maxlength: 72, required: true, style: 'flex:1;min-width:0;width:auto' });
+  const password = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', maxlength: 72, required: true });
   const submit = h('button', { class: 'btn primary wide', type: 'submit' }, t('Masuk', 'Log in'));
 
   const form = h('form', {
@@ -150,22 +163,22 @@ function renderLogin() {
       event.preventDefault();
       const values = { email: email.value, password: password.value };
       const problems = validateLogin(values);
-      showError(error, Object.values(problems)[0] || '');
+      showError(feedback, Object.values(problems)[0] || '');
       if (Object.keys(problems).length) return;
 
       setBusy(submit, true, t('Memproses…', 'Signing in…'));
       try {
-        await login(values); // the router switches to the dashboard on auth:changed
+        await login(values); // the router moves to the dashboard on auth:changed
       } catch (failure) {
-        showError(error, messageFor(failure));
+        showError(feedback, messageFor(failure));
         setBusy(submit, false);
       }
     },
   },
   h('h1', {}, t('Masuk ke Prime Ultraa Cloud', 'Log in to Prime Ultraa Cloud')),
   h('label', {}, t('Email', 'Email'), email),
-  h('label', {}, t('Password', 'Password'), h('div', { style: 'display:flex;gap:8px;align-items:center' }, password, passwordToggle(password))),
-  error,
+  h('label', {}, t('Password', 'Password'), h('div', { class: 'app-password-row' }, password, passwordToggle(password))),
+  feedback,
   submit,
   h('p', { class: 'muted' }, t('Belum punya akun? ', 'No account yet? '), h('a', { href: '#/register' }, t('Daftar', 'Register'))));
 
@@ -185,10 +198,10 @@ function renderRegisterSent(email) {
 }
 
 function renderRegister() {
-  const error = h('p', { class: 'muted', role: 'alert', style: 'color:#b44b4b', hidden: true });
+  const feedback = errorLine();
   const name = h('input', { type: 'text', name: 'display_name', autocomplete: 'name', maxlength: 80 });
   const email = h('input', { type: 'email', name: 'email', autocomplete: 'email', maxlength: 254, required: true });
-  const password = h('input', { type: 'password', name: 'password', autocomplete: 'new-password', maxlength: 72, required: true, style: 'flex:1;min-width:0;width:auto' });
+  const password = h('input', { type: 'password', name: 'password', autocomplete: 'new-password', maxlength: 72, required: true });
   const submit = h('button', { class: 'btn primary wide', type: 'submit' }, t('Daftar', 'Register'));
 
   const form = h('form', {
@@ -197,7 +210,7 @@ function renderRegister() {
       event.preventDefault();
       const values = { email: email.value, password: password.value, displayName: name.value };
       const problems = validateRegistration(values);
-      showError(error, Object.values(problems)[0] || '');
+      showError(feedback, Object.values(problems)[0] || '');
       if (Object.keys(problems).length) return;
 
       setBusy(submit, true, t('Membuat akun…', 'Creating account…'));
@@ -205,7 +218,7 @@ function renderRegister() {
         await register(values);
         renderRegisterSent(values.email.trim());
       } catch (failure) {
-        showError(error, messageFor(failure));
+        showError(feedback, messageFor(failure));
         setBusy(submit, false);
       }
     },
@@ -213,8 +226,8 @@ function renderRegister() {
   h('h1', {}, t('Buat akun', 'Create account')),
   h('label', {}, t('Nama tampilan (opsional)', 'Display name (optional)'), name),
   h('label', {}, t('Email', 'Email'), email),
-  h('label', {}, t('Password (8–72 karakter)', 'Password (8–72 characters)'), h('div', { style: 'display:flex;gap:8px;align-items:center' }, password, passwordToggle(password))),
-  error,
+  h('label', {}, t('Password (8–72 karakter)', 'Password (8–72 characters)'), h('div', { class: 'app-password-row' }, password, passwordToggle(password))),
+  feedback,
   submit,
   h('p', { class: 'muted' }, t('Sudah punya akun? ', 'Already registered? '), h('a', { href: '#/login' }, t('Masuk', 'Log in'))));
 
@@ -243,7 +256,7 @@ function overviewNodes(account, usage, keys) {
     'aria-label': t('Grafik pemakaian 7 hari terakhir', 'Usage chart, last 7 days'),
   }, usage.daily.map((bucket) => h('i', {
     style: `height:${Math.max(4, Math.round((bucket.count / max) * 100))}%`,
-    title: String(bucket.count),
+    title: formatNumber(bucket.count),
   })));
 
   return [
@@ -276,20 +289,17 @@ async function renderOverview() {
   }
 }
 
-function renderPlaceholder() {
-  $view.replaceChildren(stateBlock('info', t('Bagian ini sedang disiapkan.', 'This section is being prepared.')));
-}
-
 function renderRoute(route) {
   current = route;
   const { page, section, auth } = route;
   const dashboard = page === 'dashboard';
+  const active = SECTIONS[section] ? section : 'overview';
 
   $nav.classList.toggle('hidden', !dashboard);
   $logout.classList.toggle('hidden', !dashboard);
   $sidebar.classList.remove('open');
   for (const link of document.querySelectorAll('.nav-link')) {
-    link.classList.toggle('active', link.dataset.section === section);
+    link.classList.toggle('active', link.dataset.section === active);
   }
 
   if (!dashboard) {
@@ -297,11 +307,11 @@ function renderRoute(route) {
     return page === 'register' ? renderRegister() : renderLogin();
   }
 
-  const [idTitle, enTitle] = SECTIONS[section] ?? SECTIONS.overview;
+  const [idTitle, enTitle] = SECTIONS[active];
   $crumb.textContent = t(idTitle, enTitle);
   updateAvatar(auth.user);
-  if (section === 'overview') return renderOverview();
-  return renderPlaceholder();
+  if (active === 'overview') return renderOverview();
+  return renderSection(active, $view, { auth });
 }
 
 const router = createRouter({ render: renderRoute });
@@ -342,7 +352,19 @@ async function onLogout() {
   } catch (failure) {
     notify(messageFor(failure), true);
   } finally {
+    resetAccountState();
     setBusy($logout, false);
+  }
+}
+
+// Theme changes do not re-render the view. Language changes re-render it so the text matches.
+function onPrefsChange(event) {
+  const { theme, lang } = event.detail ?? {};
+  if (theme) applyTheme(theme);
+  if (lang) {
+    setLanguage(lang);
+    renderToggles();
+    if (current) renderRoute(current);
   }
 }
 
@@ -351,12 +373,12 @@ function wireControls() {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   });
   $('#langToggle').addEventListener('click', () => {
-    setLanguage(getLanguage() === 'en' ? 'id' : 'en');
-    renderToggles();
-    if (current) renderRoute(current);
+    onPrefsChange({ detail: { lang: getLanguage() === 'en' ? 'id' : 'en' } });
   });
   $('#mobileToggle').addEventListener('click', () => $sidebar.classList.toggle('open'));
   $logout.addEventListener('click', onLogout);
+  window.addEventListener('prefs:change', onPrefsChange);
+  window.addEventListener('app:logout', onLogout);
   window.addEventListener('session:expired', () => {
     notify(t('Sesi berakhir. Silakan masuk kembali.', 'Your session ended. Please log in again.'), true);
   });
@@ -365,6 +387,7 @@ function wireControls() {
 async function boot() {
   clearLegacyStorage();
   loadPreferences();
+  loadAppStyles();
   wireControls();
 
   if (!isPrimaryOrigin()) return renderMirror();
