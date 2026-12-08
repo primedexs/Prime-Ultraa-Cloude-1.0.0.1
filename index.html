@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/prime-profile.css">
 </head>
 <body>
+<noscript><p style="padding:24px">Aktifkan JavaScript untuk menggunakan Prime Ultraa Cloud. / Enable JavaScript to use Prime Ultraa Cloud.</p></noscript>
 <div class="layout">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#/dashboard/overview"><span class="brand-mark">P</span><span><b>PRIME ULTRAA</b><small>CLOUD PLATFORM</small></span></a>
@@ -45,12 +46,70 @@
         <span class="avatar" id="userAvatar" aria-hidden="true">?</span>
       </div>
     </header>
-    <div class="content" id="view" aria-live="polite"></div>
+    <div class="content" id="view" aria-live="polite">
+      <div class="panel app-state app-state-info" id="bootState"><p class="muted">Memuat aplikasi…</p></div>
+    </div>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/prime-icons.js"></script>
 <script src="js/prime-core.js"></script>
 <script type="module" src="js/app/main.js"></script>
+<script>
+/* Startup check. Shown only if the app has not replaced the loading message after 6 seconds. */
+(function () {
+  var REQUIRED = [
+    'js/app/main.js', 'js/app/dom.js', 'js/app/api.js', 'js/app/auth.js',
+    'js/app/router.js', 'js/app/i18n.js', 'js/app/dashboard.js', 'css/app.css'
+  ];
+
+  function show(lines, isError) {
+    var box = document.getElementById('bootState');
+    if (!box) return;
+    box.innerHTML = '';
+    lines.forEach(function (text, index) {
+      var p = document.createElement('p');
+      p.className = 'muted';
+      if (isError && index === 0) p.style.color = '#b44b4b';
+      p.textContent = text;
+      box.appendChild(p);
+    });
+  }
+
+  function statusOf(url, method) {
+    return fetch(url, { method: method, cache: 'no-store', credentials: 'include' })
+      .then(function (response) { return response.status; })
+      .catch(function () { return 0; });
+  }
+
+  window.addEventListener('error', function (event) {
+    if (document.getElementById('bootState')) {
+      show(['Terjadi error saat memuat aplikasi:', String(event.message || 'tidak diketahui').slice(0, 200)], true);
+    }
+  });
+
+  setTimeout(function () {
+    if (!document.getElementById('bootState')) return; // the app has started
+
+    Promise.all(REQUIRED.map(function (path) {
+      return statusOf(path, 'HEAD').then(function (status) { return { path: path, status: status }; });
+    })).then(function (files) {
+      var missing = files.filter(function (file) { return file.status !== 200; });
+      if (missing.length) {
+        var lines = ['File aplikasi belum tersedia di server:'];
+        missing.forEach(function (file) { lines.push(file.path + ' (HTTP ' + file.status + ')'); });
+        lines.push('Pastikan semua file itu ada di repository dan deployment terbaru berstatus Ready.');
+        return show(lines, true);
+      }
+      return statusOf('api/auth/me', 'GET').then(function (status) {
+        var backend = (status === 401 || status === 200)
+          ? 'Server aktif (HTTP ' + status + ').'
+          : 'Endpoint server belum tersedia (HTTP ' + status + '). Deployment terbaru belum berhasil.';
+        show(['Aplikasi tidak berhasil dijalankan.', backend, 'Muat ulang halaman. Jika tetap begini, kirim screenshot ini ke admin.'], true);
+      });
+    });
+  }, 6000);
+})();
+</script>
 </body>
 </html>
