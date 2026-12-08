@@ -2,7 +2,7 @@
 <html lang="id" data-theme="light">
 <head>
 <script>
-/* Collects script errors before any other script runs, so the startup message can show them. */
+/* Collects script errors before other scripts run, so the startup message can show them. */
 window.__primeErrors = [];
 window.addEventListener('error', function (event) {
   var file = event.filename ? String(event.filename).split('/').slice(-2).join('/') : '';
@@ -28,34 +28,51 @@ window.addEventListener('unhandledrejection', function (event) {
 <noscript><p style="padding:24px">Aktifkan JavaScript untuk menggunakan Prime Ultraa Cloud. / Enable JavaScript to use Prime Ultraa Cloud.</p></noscript>
 <div class="layout">
   <aside class="sidebar" id="sidebar">
+    <button class="sidebar-back" id="sidebarBack" type="button"><span aria-hidden="true">←</span><span id="backLabel">Kembali</span></button>
     <a class="brand" href="#/dashboard/overview"><span class="brand-mark">P</span><span><b>PRIME ULTRAA</b><small>CLOUD PLATFORM</small></span></a>
     <div id="nav" class="hidden">
-      <div class="nav-label" data-i18n="nav.workspace">RUANG KERJA</div>
+      <div class="nav-label" id="navWorkspace">RUANG KERJA</div>
       <nav>
-        <a class="nav-link" href="#/dashboard/overview" data-section="overview"><i data-icon="grid"></i><span data-i18n="nav.overview">Ringkasan</span></a>
-        <a class="nav-link" href="#/dashboard/support" data-section="support"><i data-icon="sparkles"></i><span data-i18n="nav.support">Prime AI Support</span></a>
-        <a class="nav-link" href="#/dashboard/subscription" data-section="subscription"><i data-icon="layers"></i><span data-i18n="nav.subscription">Langganan</span></a>
-        <a class="nav-link" href="#/dashboard/usage" data-section="usage"><i data-icon="activity"></i><span data-i18n="nav.usage">Penggunaan API</span></a>
+        <a class="nav-link" href="#/dashboard/overview" data-section="overview"><i data-icon="grid"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/bot" data-section="bot"><i data-icon="bot"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/endpoints" data-section="endpoints"><i data-icon="code"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/plugins" data-section="plugins"><i data-icon="blocks"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/subscription" data-section="subscription"><i data-icon="layers"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/transactions" data-section="transactions"><i data-icon="receipt"></i><span></span></a>
       </nav>
-      <div class="nav-label" data-i18n="nav.management">MANAJEMEN</div>
+      <div class="nav-label" id="navManagement">MANAJEMEN</div>
       <nav>
-        <a class="nav-link" href="#/dashboard/profile" data-section="profile"><i data-icon="users"></i><span data-i18n="nav.profile">Profil</span></a>
-        <a class="nav-link" href="#/dashboard/keys" data-section="keys"><i data-icon="key"></i><span data-i18n="nav.keys">Kunci API</span></a>
-        <a class="nav-link" href="#/dashboard/settings" data-section="settings"><i data-icon="settings"></i><span data-i18n="nav.settings">Pengaturan</span></a>
+        <a class="nav-link" href="#/dashboard/keys" data-section="keys"><i data-icon="key"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/usage" data-section="usage"><i data-icon="activity"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/settings" data-section="settings"><i data-icon="settings"></i><span></span></a>
+        <a class="nav-link" href="#/dashboard/agent" data-section="agent"><i data-icon="users"></i><span></span></a>
       </nav>
     </div>
-    <div class="sidebar-bottom">
-      <button class="btn outline wide hidden" id="logoutButton" type="button" data-i18n="action.logout">Keluar</button>
+    <div class="sidebar-bottom" id="sidebarBottom">
+      <div class="support">
+        <b id="supportTitle">Butuh bantuan?</b>
+        <p id="supportText">Kunjungi pusat bantuan untuk panduan setup dan dukungan.</p>
+        <a id="supportLink" href="#/dashboard/support">Buka pusat bantuan →</a>
+      </div>
+      <small>Prime Ultraa Cloud · v2.0</small>
+      <button class="btn outline wide hidden" id="logoutButton" type="button">Keluar</button>
     </div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <button class="icon-btn mobile-toggle" id="mobileToggle" type="button" data-i18n-aria="action.menu" aria-label="Menu"><i data-icon="menu"></i></button>
-      <div class="crumb"><span data-i18n="crumb.root">Prime Ultraa Cloud</span><span>/</span><b id="crumb"></b></div>
+      <button class="icon-btn mobile-toggle" id="mobileToggle" type="button" aria-label="Menu"><i data-icon="menu"></i></button>
+      <div class="crumb"><span id="crumbRoot">Ruang kerja</span><span>/</span><b id="crumb"></b></div>
       <div class="top-actions">
         <button class="icon-btn preference-toggle" id="themeToggle" type="button" aria-label="Mode gelap"></button>
         <button class="icon-btn preference-toggle" id="langToggle" type="button" aria-label="Bahasa">ID</button>
-        <span class="avatar" id="userAvatar" aria-hidden="true">?</span>
+        <div class="profile-wrap" id="profileWrap" hidden>
+          <button class="profile-trigger" id="profileTrigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar" id="userAvatar" aria-hidden="true">?</span>
+            <span><b id="headerName"></b><small id="headerRole"></small></span>
+            <i data-icon="chevron-down"></i>
+          </button>
+          <div class="profile-menu hidden" id="profileMenu"></div>
+        </div>
       </div>
     </header>
     <div class="content" id="view" aria-live="polite">
@@ -70,16 +87,9 @@ window.addEventListener('unhandledrejection', function (event) {
 <script>
 /* Startup diagnostic. It stays silent when the app starts. Otherwise it names the first module that failed. */
 (function () {
-  var ORDER = [
-    'js/app/dom.js', 'js/app/api.js', 'js/app/i18n.js', 'js/app/auth.js',
-    'js/app/router.js', 'js/app/dashboard.js', 'js/app/main.js'
-  ];
+  var ORDER = ['js/app/dom.js', 'js/app/api.js', 'js/app/i18n.js', 'js/app/auth.js', 'js/app/router.js', 'js/app/dashboard.js', 'js/app/main.js'];
   var reported = false;
-
-  function appStarted() {
-    return !document.getElementById('bootState');
-  }
-
+  function appStarted() { return !document.getElementById('bootState'); }
   function show(lines) {
     var target = document.getElementById('bootState');
     if (!target) return;
@@ -92,14 +102,11 @@ window.addEventListener('unhandledrejection', function (event) {
       target.appendChild(p);
     });
   }
-
   function failure(lines) {
     if (reported || appStarted()) return;
     reported = true;
     show(['Aplikasi tidak berhasil dijalankan.'].concat(lines, ['Muat ulang halaman. Jika tetap begini, kirim teks ini ke admin.']));
   }
-
-  // Load the modules in dependency order. The first failing module is named in the message.
   var chain = Promise.resolve();
   ORDER.forEach(function (path) {
     chain = chain.then(function () {
@@ -112,8 +119,6 @@ window.addEventListener('unhandledrejection', function (event) {
     });
   });
   chain.catch(function () {});
-
-  // Every module loaded, but the view was not replaced: show any captured script errors.
   setTimeout(function () {
     if (reported || appStarted()) return;
     var captured = (window.__primeErrors || []).slice(0, 3);
