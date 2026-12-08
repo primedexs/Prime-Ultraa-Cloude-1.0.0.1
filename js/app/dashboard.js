@@ -1,13 +1,16 @@
 /* Dashboard sections: profile, subscription, usage, API keys, Prime AI Support, and settings.
-   Every account value comes from the backend. Nothing is simulated and nothing is stored in localStorage.
-   A raw API key exists only in the DOM for the moment it is shown. */
+   Account values come from the backend only. A raw API key is shown once and kept only in the DOM. */
 import { h, isEnglish, notify, setBusy, stateBlock, t } from './dom.js';
 import { del, get, patch, post } from './api.js';
 
 const CHAT_LIMIT = 1000;
 const HISTORY_LIMIT = 12;
 const NO_RETRY = new Set(['quota_exceeded', 'rate_limited', 'invalid_input', 'message_too_long', 'unauthenticated', 'not_configured', 'disabled', 'forbidden_origin']);
-const SOURCE = { api_key: ['API key', 'API key'], session: ['Sesi', 'Session'], support_chat: ['Prime AI Support', 'Prime AI Support'] };
+const SOURCE_LABEL = {
+  api_key: ['API key', 'API key'],
+  session: ['Sesi', 'Session'],
+  support_chat: ['Prime AI Support', 'Prime AI Support'],
+};
 
 const MESSAGES = {
   invalid_credentials: ['Email atau password salah.', 'Incorrect email or password.'],
@@ -27,7 +30,7 @@ const MESSAGES = {
   forbidden_origin: ['Permintaan ditolak. Buka situs dari alamat resmi.', 'Request rejected. Open the site from the official address.'],
 };
 
-// Prime AI Support conversation. Kept in memory only, cleared on logout (resetAccountState).
+// Prime AI Support conversation: kept in memory only, cleared on logout.
 const support = { messages: [], failure: null, pending: false, quota: null };
 
 function messageFor(error) {
@@ -36,20 +39,22 @@ function messageFor(error) {
   return error?.message || t('Permintaan belum berhasil. Silakan coba lagi.', 'The request did not succeed. Please try again.');
 }
 
-const number = (value) => Number(value).toLocaleString(isEnglish() ? 'en-US' : 'id-ID');
+const locale = () => (isEnglish() ? 'en-US' : 'id-ID');
+const number = (value) => Number(value).toLocaleString(locale());
 const rupiah = (value) => `Rp${number(value)}`;
 const dateTime = (iso) => new Date(iso).toLocaleString(isEnglish() ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 const limitText = (limit) => (limit === null || limit === undefined
   ? t('Tanpa batas', 'Unlimited')
   : `${number(limit)} ${t('request / 24 jam', 'requests / 24 hours')}`);
-const sourceLabel = (source) => (SOURCE[source] ? t(SOURCE[source][0], SOURCE[source][1]) : source);
+const sourceLabel = (source) => (SOURCE_LABEL[source] ? t(SOURCE_LABEL[source][0], SOURCE_LABEL[source][1]) : source);
 
-const heading = (kicker, title) => h('div', { class: 'page-head' }, h('div', {}, h('small', { class: 'eyebrow' }, kicker), h('h1', {}, title)));
+const heading = (kicker, title) => h('div', { class: 'page-head' },
+  h('div', {}, h('small', { class: 'eyebrow' }, kicker), h('h1', {}, title)));
 const panel = (...children) => h('section', { class: 'panel', style: 'margin-top:15px' }, ...children);
 const detail = (label, value) => h('div', { class: 'detail' }, h('span', {}, label), h('b', {}, value));
 const stat = (label, value, hint) => h('article', { class: 'stat' }, h('label', {}, label), h('strong', {}, value), h('small', {}, hint));
 const retryButton = (action) => h('button', { class: 'btn primary', type: 'button', onClick: action }, t('Coba lagi', 'Try again'));
-const errorBox = () => h('p', { class: 'muted', role: 'alert', style: 'color:#b44b4b', hidden: true });
+const errorLine = () => h('p', { class: 'muted', role: 'alert', style: 'color:#b44b4b', hidden: true });
 
 function setError(node, message) {
   node.textContent = message || '';
@@ -79,39 +84,40 @@ async function renderProfile(view) {
   name.value = data.profile?.display_name ?? '';
   const email = h('input', { type: 'email', disabled: true });
   email.value = data.user?.email ?? '';
-  const feedback = errorBox();
+  const feedback = errorLine();
   const save = h('button', { class: 'btn primary', type: 'submit' }, t('Simpan profil', 'Save profile'));
 
-  const form = h('form', {
-    class: 'settings',
-    novalidate: true,
-    onSubmit: async (event) => {
-      event.preventDefault();
-      const value = name.value.trim();
-      if (value.length > 80) {
-        return setError(feedback, t('Nama tampilan maksimal 80 karakter.', 'Display name can be at most 80 characters.'));
-      }
-      setError(feedback, '');
-      setBusy(save, true, t('Menyimpan…', 'Saving…'));
-      try {
-        await patch('/api/profile', { display_name: value || null });
-        notify(t('Profil berhasil disimpan.', 'Profile saved.'));
-      } catch (error) {
-        setError(feedback, messageFor(error));
-      } finally {
-        setBusy(save, false);
-      }
-    },
-  },
-  h('label', {}, t('Nama tampilan', 'Display name'), name),
-  h('label', {}, t('Email', 'Email'), email),
-  feedback,
-  save);
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    const value = name.value.trim();
+    if (value.length > 80) {
+      return setError(feedback, t('Nama tampilan maksimal 80 karakter.', 'Display name can be at most 80 characters.'));
+    }
+    setError(feedback, '');
+    setBusy(save, true, t('Menyimpan…', 'Saving…'));
+    try {
+      await patch('/api/profile', { display_name: value || null });
+      notify(t('Profil berhasil disimpan.', 'Profile saved.'));
+    } catch (error) {
+      setError(feedback, messageFor(error));
+    } finally {
+      setBusy(save, false);
+    }
+  };
+
+  const form = h('form', { class: 'settings', novalidate: true, onSubmit },
+    h('label', {}, t('Nama tampilan', 'Display name'), name),
+    h('label', {}, t('Email', 'Email'), email),
+    feedback,
+    save);
 
   view.replaceChildren(
     heading(t('PROFIL', 'PROFILE'), t('Profil', 'Profile')),
     panel(form),
-    panel(h('h3', {}, t('Foto profil', 'Profile photo')), h('p', { class: 'muted' }, t('Belum tersedia.', 'Not available yet.')))
+    panel(
+      h('h3', {}, t('Foto profil', 'Profile photo')),
+      h('p', { class: 'muted' }, t('Belum tersedia.', 'Not available yet.'))
+    )
   );
 }
 
@@ -121,14 +127,33 @@ async function renderSubscription(view) {
   loading(view, t('Memuat langganan…', 'Loading subscription…'));
   try {
     const [account, catalogue] = await Promise.all([get('/api/profile'), get('/api/plans')]);
-    const plan = account.plan;
-    const subscription = account.subscription;
+    const { plan, subscription } = account;
+    const priceNodes = plan.price_idr
+      ? [rupiah(plan.price_idr), h('small', {}, ` / ${t('bulan', 'month')}`)]
+      : ['Rp0'];
+
+    const planRows = (catalogue.plans ?? []).map((item) => {
+      const current = item.code === plan.code
+        ? h('span', { class: 'pill green', style: 'margin-left:8px' }, t('Aktif', 'Current'))
+        : null;
+      const keys = item.api_keys_allowed
+        ? `${t('Ya, maks', 'Yes, max')} ${item.max_active_keys}`
+        : t('Tidak', 'No');
+      return h('tr', {},
+        h('td', {}, item.name, current),
+        h('td', {}, item.price_idr ? rupiah(item.price_idr) : 'Rp0'),
+        h('td', {}, limitText(item.request_limit_24h)),
+        h('td', {}, keys));
+    });
+
+    const headers = [t('Paket', 'Plan'), t('Harga', 'Price'), t('Kuota', 'Quota'), t('API key', 'API keys')]
+      .map((label) => h('th', {}, label));
 
     view.replaceChildren(
       heading(t('LANGGANAN', 'SUBSCRIPTION'), t('Langganan', 'Subscription')),
       panel(
         h('h3', {}, plan.name),
-        h('div', { class: 'price' }, plan.price_idr ? rupiah(plan.price_idr) : 'Rp0', h('small', {}, plan.price_idr ? ` / ${t('bulan', 'month')}` : '')),
+        h('div', { class: 'price' }, ...priceNodes),
         detail(t('Kuota', 'Quota'), limitText(plan.request_limit_24h)),
         detail(t('Kunci API', 'API keys'), plan.api_keys_allowed ? `${t('hingga', 'up to')} ${plan.max_active_keys}` : t('Tidak tersedia', 'Not available')),
         detail(t('Berakhir', 'Ends'), subscription ? dateTime(subscription.ends_at) : t('Tidak ada tanggal berakhir', 'No end date')),
@@ -139,13 +164,10 @@ async function renderSubscription(view) {
       ),
       panel(
         h('h3', {}, t('Semua paket', 'All plans')),
-        h('div', { class: 'table-scroll' }, h('table', {},
-          h('thead', {}, h('tr', {}, ...[t('Paket', 'Plan'), t('Harga', 'Price'), t('Kuota', 'Quota'), t('API key', 'API keys')].map((label) => h('th', {}, label)))),
-          h('tbody', {}, (catalogue.plans ?? []).map((item) => h('tr', {},
-            h('td', {}, item.name, item.code === plan.code ? h('span', { class: 'pill green', style: 'margin-left:8px' }, t('Aktif', 'Current')) : null),
-            h('td', {}, item.price_idr ? rupiah(item.price_idr) : 'Rp0'),
-            h('td', {}, limitText(item.request_limit_24h)),
-            h('td', {}, item.api_keys_allowed ? `${t('Ya, maks', 'Yes, max')} ${item.max_active_keys}` : t('Tidak', 'No'))))))
+        h('div', { class: 'table-scroll' },
+          h('table', {},
+            h('thead', {}, h('tr', {}, ...headers)),
+            h('tbody', {}, planRows)))
       )
     );
   } catch (error) {
@@ -160,8 +182,24 @@ async function renderUsage(view) {
   try {
     const usage = await get('/api/usage');
     const q = usage.quota;
-    const recent = usage.recent ?? [];
     const max = Math.max(1, ...usage.daily.map((bucket) => bucket.count));
+    const bars = usage.daily.map((bucket) => h('i', {
+      style: `height:${Math.max(4, Math.round((bucket.count / max) * 100))}%`,
+      title: number(bucket.count),
+    }));
+
+    const recentRows = (usage.recent ?? []).map((row) => h('tr', {},
+      h('td', {}, dateTime(row.created_at)),
+      h('td', {}, h('code', {}, row.endpoint)),
+      h('td', {}, sourceLabel(row.source))));
+
+    const headerCells = [t('Waktu', 'Time'), 'Endpoint', t('Sumber', 'Source')].map((label) => h('th', {}, label));
+    const recentTable = recentRows.length === 0
+      ? h('p', { class: 'muted' }, t('Belum ada permintaan yang tercatat.', 'No requests recorded yet.'))
+      : h('div', { class: 'table-scroll' },
+          h('table', {},
+            h('thead', {}, h('tr', {}, ...headerCells)),
+            h('tbody', {}, recentRows)));
 
     view.replaceChildren(
       heading(t('PENGGUNAAN API', 'API USAGE'), t('Penggunaan API', 'API Usage')),
@@ -176,23 +214,15 @@ async function renderUsage(view) {
       panel(
         h('h3', {}, t('7 hari terakhir', 'Last 7 days')),
         h('p', { class: 'muted' }, t('Setiap batang mencakup 24 jam bergulir.', 'Each bar covers a rolling 24-hour window.')),
-        h('div', { class: 'bars', style: 'height:120px', role: 'img', 'aria-label': t('Grafik pemakaian 7 hari terakhir', 'Usage chart for the last 7 days') },
-          usage.daily.map((bucket) => h('i', {
-            style: `height:${Math.max(4, Math.round((bucket.count / max) * 100))}%`,
-            title: number(bucket.count),
-          })))
+        h('div', {
+          class: 'bars',
+          style: 'height:120px',
+          role: 'img',
+          'aria-label': t('Grafik pemakaian 7 hari terakhir', 'Usage chart for the last 7 days'),
+        }, bars)
       ),
-      panel(
-        h('h3', {}, t('Permintaan terbaru', 'Recent requests')),
-        recent.length === 0
-          ? h('p', { class: 'muted' }, t('Belum ada permintaan yang tercatat.', 'No requests recorded yet.'))
-          : h('div', { class: 'table-scroll' }, h('table', {},
-              h('thead', {}, h('tr', {}, ...[t('Waktu', 'Time'), 'Endpoint', t('Sumber', 'Source')].map((label) => h('th', {}, label)))),
-              h('tbody', {}, recent.map((row) => h('tr', {},
-                h('td', {}, dateTime(row.created_at)),
-                h('td', {}, h('code', {}, row.endpoint)),
-                h('td', {}, sourceLabel(row.source))))))))
-      );
+      panel(h('h3', {}, t('Permintaan terbaru', 'Recent requests')), recentTable)
+    );
   } catch (error) {
     failed(view, error, () => renderUsage(view));
   }
@@ -239,37 +269,41 @@ function keyRow(view, key) {
       setBusy(revoke, false);
     }
   });
+
+  const statusNode = active
+    ? h('span', { class: 'status ok' }, t('Aktif', 'Active'))
+    : h('span', { class: 'muted' }, t('Dicabut', 'Revoked'));
+
   return h('tr', {},
     h('td', {}, key.name),
     h('td', {}, h('code', {}, key.key_prefix)),
-    h('td', {}, active
-      ? h('span', { class: 'status ok' }, t('Aktif', 'Active'))
-      : h('span', { class: 'muted' }, t('Dicabut', 'Revoked'))),
+    h('td', {}, statusNode),
     h('td', {}, dateTime(key.created_at)),
     h('td', {}, revoke));
 }
 
 function keysPage(view, data, reveal) {
   const canCreate = data.api_keys_allowed && data.active_count < data.limit;
-  const nodes = [heading(t('KUNCI API', 'API KEYS'), t('Kunci API', 'API Keys'))];
+  const rows = data.keys ?? [];
 
-  nodes.push(panel(
+  const summary = [
     h('h3', {}, t('Ringkasan', 'Summary')),
     detail(t('Paket', 'Plan'), data.plan.name),
     detail(t('Kunci aktif', 'Active keys'), data.api_keys_allowed
       ? `${data.active_count} / ${data.limit}`
       : t('Tidak tersedia di Free', 'Not available on Free')),
-    data.api_keys_allowed ? null : h('p', { class: 'muted' }, t(
+  ];
+  if (!data.api_keys_allowed) {
+    summary.push(h('p', { class: 'muted' }, t(
       'Paket Free tidak dapat membuat API key. Pilih paket berbayar terlebih dahulu.',
       'The Free plan cannot create API keys. Choose a paid plan first.'
-    )),
-    data.api_keys_allowed && !canCreate ? h('p', { class: 'muted' }, t(
+    )));
+  } else if (!canCreate) {
+    summary.push(h('p', { class: 'muted' }, t(
       'Batas API key aktif sudah tercapai. Cabut salah satu kunci untuk membuat yang baru.',
       'You have reached the active key limit. Revoke a key to create a new one.'
-    )) : null
-  ));
-
-  if (reveal) nodes.push(revealPanel(reveal));
+    )));
+  }
 
   const name = h('input', {
     type: 'text',
@@ -278,44 +312,47 @@ function keysPage(view, data, reveal) {
     disabled: !canCreate,
     placeholder: t('Contoh: Aplikasi produksi', 'Example: Production app'),
   });
-  const feedback = errorBox();
+  const feedback = errorLine();
   const create = h('button', { class: 'btn primary', type: 'submit', disabled: !canCreate }, t('Buat API key', 'Create API key'));
 
-  nodes.push(panel(h('form', {
-    class: 'settings',
-    novalidate: true,
-    onSubmit: async (event) => {
-      event.preventDefault();
-      const value = name.value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
-      if (value.length < 1 || value.length > 60) {
-        return setError(feedback, t('Nama API key harus 1 sampai 60 karakter.', 'API key name must be 1 to 60 characters.'));
-      }
-      setError(feedback, '');
-      setBusy(create, true, t('Membuat…', 'Creating…'));
-      try {
-        const created = await post('/api/keys', { name: value });
-        notify(t('API key dibuat. Salin sekarang, kunci tidak akan ditampilkan lagi.', 'API key created. Copy it now; it will not be shown again.'));
-        return renderKeys(view, { rawKey: created.raw_key, name: value });
-      } catch (error) {
-        setError(feedback, messageFor(error));
-        setBusy(create, false);
-      }
-    },
-  },
-  h('label', {}, t('Nama API key', 'API key name'), name),
-  feedback,
-  create)));
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    const value = name.value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    if (value.length < 1 || value.length > 60) {
+      return setError(feedback, t('Nama API key harus 1 sampai 60 karakter.', 'API key name must be 1 to 60 characters.'));
+    }
+    setError(feedback, '');
+    setBusy(create, true, t('Membuat…', 'Creating…'));
+    try {
+      const created = await post('/api/keys', { name: value });
+      notify(t('API key dibuat. Salin sekarang, kunci tidak akan ditampilkan lagi.', 'API key created. Copy it now; it will not be shown again.'));
+      return renderKeys(view, { rawKey: created.raw_key, name: value });
+    } catch (error) {
+      setError(feedback, messageFor(error));
+      setBusy(create, false);
+    }
+  };
 
-  const rows = data.keys ?? [];
-  nodes.push(panel(
-    h('h3', {}, t('Daftar API key', 'Your API keys')),
-    rows.length === 0
-      ? h('p', { class: 'muted' }, t('Belum ada API key. Buat satu untuk mulai menggunakan API.', 'No API keys yet. Create one to start using the API.'))
-      : h('div', { class: 'table-scroll' }, h('table', {},
-          h('thead', {}, h('tr', {}, ...[t('Nama', 'Name'), t('Prefiks', 'Prefix'), 'Status', t('Dibuat', 'Created'), ''].map((label) => h('th', {}, label)))),
-          h('tbody', {}, rows.map((key) => keyRow(view, key)))))
-  ));
+  const form = h('form', { class: 'settings', novalidate: true, onSubmit },
+    h('label', {}, t('Nama API key', 'API key name'), name),
+    feedback,
+    create);
 
+  const headerCells = [t('Nama', 'Name'), t('Prefiks', 'Prefix'), 'Status', t('Dibuat', 'Created'), ''].map((label) => h('th', {}, label));
+  const table = rows.length === 0
+    ? h('p', { class: 'muted' }, t('Belum ada API key. Buat satu untuk mulai menggunakan API.', 'No API keys yet. Create one to start using the API.'))
+    : h('div', { class: 'table-scroll' },
+        h('table', {},
+          h('thead', {}, h('tr', {}, ...headerCells)),
+          h('tbody', {}, rows.map((key) => keyRow(view, key)))));
+
+  const nodes = [
+    heading(t('KUNCI API', 'API KEYS'), t('Kunci API', 'API Keys')),
+    panel(...summary),
+  ];
+  if (reveal) nodes.push(revealPanel(reveal));
+  nodes.push(panel(form));
+  nodes.push(panel(h('h3', {}, t('Daftar API key', 'Your API keys')), table));
   return nodes;
 }
 
@@ -331,10 +368,6 @@ async function renderKeys(view, reveal = null) {
 }
 
 /* ---------- Prime AI Support ---------- */
-
-function toHistory(messages) {
-  return messages.slice(-HISTORY_LIMIT).map((message) => ({ role: message.role, text: message.text }));
-}
 
 function quotaText(quota) {
   const remaining = quota.remaining === null ? t('Tanpa batas', 'Unlimited') : number(quota.remaining);
@@ -366,15 +399,20 @@ function renderSupport(view) {
   function paint() {
     const nodes = support.messages.map(messageNode);
     if (support.pending) {
-      nodes.push(h('div', { class: 'app-msg app-msg-ai app-typing' }, h('p', {}, t('Prime AI sedang mengetik…', 'Prime AI is typing…'))));
+      nodes.push(h('div', { class: 'app-msg app-msg-ai app-typing' },
+        h('p', {}, t('Prime AI sedang mengetik…', 'Prime AI is typing…'))));
     }
     log.replaceChildren(...nodes);
     log.scrollTop = log.scrollHeight;
+
     quotaLine.textContent = support.quota ? quotaText(support.quota) : '';
+
     const failure = support.failure;
-    feedback.replaceChildren(...(failure
+    const failureNodes = failure
       ? [stateBlock('error', failure.message, failure.retryable ? retryButton(retryFailed) : null)]
-      : []));
+      : [];
+    feedback.replaceChildren(...failureNodes);
+
     send.disabled = support.pending;
     input.disabled = support.pending;
     reset.disabled = support.pending;
@@ -422,7 +460,9 @@ function renderSupport(view) {
     if (text.length > CHAT_LIMIT) {
       return notify(t(`Pesan maksimal ${CHAT_LIMIT} karakter.`, `Messages can be at most ${CHAT_LIMIT} characters.`), true);
     }
-    const history = toHistory(support.messages);
+    const history = support.messages
+      .slice(-HISTORY_LIMIT)
+      .map((message) => ({ role: message.role, text: message.text }));
     support.messages.push({ role: 'user', text, at: Date.now() });
     input.value = '';
     ask(text, history);
@@ -513,4 +553,10 @@ export function renderSection(section, view, ctx) {
   return null;
 }
 
-// Call on logout or session expiry. Cl
+// Called on logout or session expiry. Clears the in-memory Prime AI Support conversation.
+export function resetAccountState() {
+  support.messages = [];
+  support.failure = null;
+  support.pending = false;
+  support.quota = null;
+}
